@@ -190,10 +190,10 @@ Rule files are prompt and context input. Do NOT load untrusted repositories. All
 ```bash
 git clone https://github.com/code-yeongyu/pi-rules
 cd pi-rules
-bun install            # install dev + peer deps from package-lock.json (Bun 1.4.4)
+bun install --frozen-lockfile  # install dev + peer deps from bun.lock (Bun 1.5.0)
 bun run test           # unit tests
 bun run test:integration
-bun run check          # tsgo + biome
+bun run check          # TypeScript 7.1.2 + Bun lint, formatting and tooling tests
 # npm consumers:
 npm ci && npm test
 pi -e ./src/index.ts   # smoke-test inside a real pi session

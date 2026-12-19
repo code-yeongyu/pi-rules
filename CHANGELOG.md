@@ -11,9 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Docs: install from GitHub instead of npm.
 - CI: publish skips without a configured token.
-- Dev dependencies: `@earendil-works/pi-coding-agent` and `@earendil-works/pi-tui` 1.0.2 for tests (from 0.87.1), `@biomejs/biome` 2.5.15, `@types/node` 26.6.4, `vitest` 5.0.3.
-- `package-lock.json` is now the only lockfile. `bun.lock` is removed and gitignored; Bun installs from `package-lock.json`, so Dependabot updates can no longer leave a second lockfile stale.
-- CI and the development docs use Bun 1.4.4 (was 1.4.2).
+- Tests use `@earendil-works/pi-coding-agent` and `@earendil-works/pi-tui` 1.10.0, `@types/node` 26.6.12, `typebox` ^1.4.10 and `vitest` 5.1.2. Pi peer ranges are unchanged.
+- Type checking uses TypeScript 7.1.2 (`tsc`) instead of the native preview. CI and development use Bun 1.5.0 for type-aware linting and formatting.
+- Keep both `bun.lock` for frozen Bun installs and `package-lock.json` for npm consumers.
 
 ## [0.2.0] - 2026-09-24
 

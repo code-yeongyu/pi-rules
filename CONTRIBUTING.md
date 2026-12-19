@@ -5,8 +5,9 @@ Keep changes small, targeted, and tested.
 Before opening a PR:
 
 ```bash
-bun install
-bun run check               # tsgo --noEmit && biome check
+bun install --frozen-lockfile # Bun 1.5.0
+bun run check               # tsc, Bun lint/format and tooling tests
+bun run lint:fix            # optional: apply Bun lint fixes and format
 bun run test                # unit tests
 bun run test:integration    # integration tests
 npm pack --dry-run          # release sanity
@@ -14,7 +15,7 @@ npm pack --dry-run          # release sanity
 
 `npm ci && npm test` remains the consumer smoke (extension hosts install with npm).
 
-`package-lock.json` is the only lockfile; `bun install` reads it and `bun.lock` is gitignored. To change a dependency, run `npm install <pkg>@<version>` and commit the updated `package-lock.json`.
+Keep `package-lock.json` and `bun.lock` in sync. After `npm install <pkg>@<version>`, run `bun install --lockfile-only` and include both lockfiles. Bun reads `.oxlintrc.json` and `.oxfmtrc.json` directly. Run `bun lint --no-script --doctor` to check native and project rules.
 
 If you change rule discovery, precedence, injection format, or TUI behavior, also update `README.md` and add tests.
 

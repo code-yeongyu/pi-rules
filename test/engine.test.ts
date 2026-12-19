@@ -1,4 +1,5 @@
 import { realpathSync } from "node:fs";
+
 import { describe, expect, it } from "vitest";
 
 import { DEFAULT_MAX_RESULT_CHARS, DEFAULT_MAX_RULE_CHARS } from "../src/rules/constants.js";

@@ -1,9 +1,10 @@
 import { realpathSync } from "node:fs";
-import type { BeforeAgentStartEvent, SessionStartEvent, ToolResultEvent } from "@earendil-works/pi-coding-agent";
+
+import type { SessionStartEvent, ToolResultEvent } from "@earendil-works/pi-coding-agent";
 import { afterEach, describe, expect, it } from "vitest";
 
 import piRulesExtension from "../src/index.js";
-import { createFakePi, type FakePiHarness, systemPromptOptions } from "./helpers/fake-pi.js";
+import { beforeAgentStartEvent, createFakePi, type FakePiHarness } from "./helpers/fake-pi.js";
 import { createTempFs, type TempFs } from "./helpers/temp-fs.js";
 
 const ORIGINAL_HOME = process.env["HOME"];
@@ -48,18 +49,6 @@ function registerExtension(): FakePiHarness {
 
 function sessionStartEvent(reason: SessionStartEvent["reason"] = "startup"): SessionStartEvent {
 	return { type: "session_start", reason };
-}
-
-function beforeAgentStartEvent(
-	cwd: string,
-	contextFiles: Array<{ path: string; content: string }> = [],
-): BeforeAgentStartEvent {
-	return {
-		type: "before_agent_start",
-		prompt: "Implement the task.",
-		systemPrompt: "Base prompt.",
-		systemPromptOptions: systemPromptOptions(cwd, contextFiles),
-	};
 }
 
 function readToolResultEvent(overrides: { details?: { filePath?: string }; isError?: boolean } = {}): ToolResultEvent {

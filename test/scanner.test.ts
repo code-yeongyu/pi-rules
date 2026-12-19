@@ -1,4 +1,5 @@
 import { realpathSync } from "node:fs";
+
 import { afterEach, describe, expect, it } from "vitest";
 
 import { scanRuleFiles } from "../src/rules/scanner.js";

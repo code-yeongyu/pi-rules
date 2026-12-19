@@ -7,7 +7,7 @@ Project rules for `pi-rules` itself.
 - TypeScript strict mode (`noUncheckedIndexedAccess`, `strict: true`).
 - NO `any` in `src/` (production). Use `unknown` and narrowing.
 - Imports use `.js` extension for project files (Node16 module resolution).
-- Tabs (`indentWidth: 3`), 120-char line width, biome-formatted.
+- Tabs (`indentWidth: 3`), 120-char line width, formatted with Bun.
 - ESM only (`"type": "module"`).
 
 ## Test conventions
@@ -53,4 +53,4 @@ Per-rule body cap: 12,000 chars. Total injected per tool result: 40,000 chars. C
 4. Create GitHub Release (`gh release create v<version>`).
 5. CI auto-publishes to npm via OIDC trusted publishing.
 
-Dev toolchain is Bun 1.4.4 (`bun install`, `bun run check`, `bun run test`). `package-lock.json` is the only lockfile: npm consumers `npm ci` from it, and Bun installs from it too (`bun install --frozen-lockfile` fails when it is out of date). `bun.lock` is gitignored; never commit one. Change dependencies with `npm install <pkg>@<version>` so `package-lock.json` is regenerated.
+Dev toolchain is Bun 1.5.0 (`bun install --frozen-lockfile`, `bun run check`, `bun run test`). Keep both lockfiles: npm consumers use `package-lock.json` and Bun uses `bun.lock`. After `npm install <pkg>@<version>`, refresh `bun.lock` with `bun install --lockfile-only` and include both lockfiles.

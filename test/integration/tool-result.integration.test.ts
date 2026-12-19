@@ -5,7 +5,7 @@ import type { SessionStartEvent, ToolResultEvent } from "@earendil-works/pi-codi
 import { describe, expect, it } from "vitest";
 
 import piRulesExtension from "../../src/index.js";
-import { createFakePi, type FakePiHarness, systemPromptOptions } from "../helpers/fake-pi.js";
+import { beforeAgentStartEvent, createFakePi, type FakePiHarness } from "../helpers/fake-pi.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SAMPLE_PROJECT = path.resolve(__dirname, "../fixtures/sample-project");
@@ -293,16 +293,7 @@ describe("tool_result integration", () => {
 	it("#given static rules already injected #when tool_result emitted #then dynamic injection skips static duplicates", async () => {
 		// given
 		const { harness, ctx } = await createStartedHarness();
-		const beforeAgentResult = await harness.emit(
-			"before_agent_start",
-			{
-				type: "before_agent_start",
-				prompt: "Implement the task.",
-				systemPrompt: "Base prompt.",
-				systemPromptOptions: systemPromptOptions(SAMPLE_PROJECT),
-			},
-			ctx,
-		);
+		const beforeAgentResult = await harness.emit("before_agent_start", beforeAgentStartEvent(SAMPLE_PROJECT), ctx);
 
 		// when
 		const result = await harness.emit("tool_result", readToolResult(APP_FILE_PATH), ctx);

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+
 import { registerSlashCommands } from "../src/commands.js";
 import type { Engine } from "../src/rules/engine.js";
 import { defaultConfig } from "../src/rules/engine.js";

@@ -1,4 +1,5 @@
 import { expect } from "vitest";
+
 import type { LoadedRule, RuleCandidate } from "../../src/rules/types.js";
 
 /**

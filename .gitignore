@@ -1,6 +1,5 @@
 node_modules/
-# package-lock.json is the only lockfile; bun installs from it (see AGENTS.md)
-bun.lock
+# Keep bun.lock and package-lock.json; ignore the legacy binary lockfile.
 bun.lockb
 dist/
 coverage/

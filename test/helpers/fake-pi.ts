@@ -1,4 +1,5 @@
 import type {
+	BeforeAgentStartUserEvent,
 	ExtensionAPI,
 	ExtensionCommandContext,
 	ExtensionContext,
@@ -10,13 +11,29 @@ import type {
 import { createEventBus } from "@earendil-works/pi-coding-agent";
 import type { TSchema } from "typebox";
 
-export function systemPromptOptions(
+export const BASE_SYSTEM_PROMPT = "Base prompt.";
+
+export function beforeAgentStartEvent(
 	cwd: string,
-	contextFiles: Array<{ path: string; content: string }> = [],
+	contextFiles: NormalizedBuildSystemPromptOptions["contextFiles"] = [],
+): BeforeAgentStartUserEvent {
+	return {
+		type: "before_agent_start",
+		messageType: "user",
+		prompt: "Implement the task.",
+		systemPrompt: BASE_SYSTEM_PROMPT,
+		systemPromptOptions: systemPromptOptions(cwd, contextFiles),
+	};
+}
+
+function systemPromptOptions(
+	cwd: string,
+	contextFiles: NormalizedBuildSystemPromptOptions["contextFiles"],
 ): NormalizedBuildSystemPromptOptions {
 	return {
 		cwd,
 		selectedTools: [],
+		hiddenTools: [],
 		toolSnippets: {},
 		toolGuidelines: {},
 		promptGuidelines: [],
@@ -134,6 +151,7 @@ export function createFakePi(): FakePiHarness {
 	const appendEntry: ExtensionAPI["appendEntry"] = (customType, data) => {
 		entries.push({ customType, data });
 	};
+	const appendUsage: ExtensionAPI["appendUsage"] = () => {};
 	const setSessionName: ExtensionAPI["setSessionName"] = () => {};
 	const getSessionName: ExtensionAPI["getSessionName"] = () => undefined;
 	const setLabel: ExtensionAPI["setLabel"] = () => {};
@@ -142,7 +160,10 @@ export function createFakePi(): FakePiHarness {
 		stderr: "",
 		code: 0,
 		killed: false,
+		truncated: false,
 	});
+	const registerPendingNamespace: ExtensionAPI["registerPendingNamespace"] = () => {};
+	const getPendingNamespaces: ExtensionAPI["getPendingNamespaces"] = () => [];
 	const getActiveTools: ExtensionAPI["getActiveTools"] = () => tools.map((tool) => tool.definition.name);
 	const getAllTools: ExtensionAPI["getAllTools"] = () => [];
 	const setActiveTools: ExtensionAPI["setActiveTools"] = () => {};
@@ -166,10 +187,13 @@ export function createFakePi(): FakePiHarness {
 		sendMessage,
 		sendUserMessage,
 		appendEntry,
+		appendUsage,
 		setSessionName,
 		getSessionName,
 		setLabel,
 		exec,
+		registerPendingNamespace,
+		getPendingNamespaces,
 		getActiveTools,
 		getAllTools,
 		setActiveTools,
@@ -197,11 +221,7 @@ export function createFakePi(): FakePiHarness {
 			setStatus: (key: string, text: string | undefined) => {
 				statuses.set(key, { key, text });
 			},
-			setWidget: (
-				key: string,
-				content: string[] | undefined | unknown,
-				options?: { placement?: "aboveEditor" | "belowEditor" },
-			) => {
+			setWidget: (key: string, content: unknown, options?: { placement?: "aboveEditor" | "belowEditor" }) => {
 				const recorded: CapturedWidget = {
 					key,
 					content: Array.isArray(content) ? content : content === undefined ? undefined : "factory",
