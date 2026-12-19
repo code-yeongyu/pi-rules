@@ -2,15 +2,14 @@ import { readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import type { BeforeAgentStartEvent, SessionStartEvent, ToolResultEvent } from "@earendil-works/pi-coding-agent";
+import type { SessionStartEvent, ToolResultEvent } from "@earendil-works/pi-coding-agent";
 import { describe, expect, it } from "vitest";
 
 import piRulesExtension from "../../src/index.js";
-import { createFakePi, type FakePiHarness, systemPromptOptions } from "../helpers/fake-pi.js";
+import { beforeAgentStartEvent, createFakePi, type FakePiHarness } from "../helpers/fake-pi.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SAMPLE_PROJECT = path.resolve(__dirname, "../fixtures/sample-project");
-const BASE_SYSTEM_PROMPT = "Base prompt.";
 
 type BeforeAgentStartResult = {
 	systemPrompt: string;
@@ -36,15 +35,6 @@ function fixturePath(relativePath: string): string {
 
 function sessionStartEvent(reason: SessionStartEvent["reason"]): SessionStartEvent {
 	return { type: "session_start", reason };
-}
-
-function beforeAgentStartEvent(cwd: string): BeforeAgentStartEvent {
-	return {
-		type: "before_agent_start",
-		prompt: "Implement the task.",
-		systemPrompt: BASE_SYSTEM_PROMPT,
-		systemPromptOptions: systemPromptOptions(cwd),
-	};
 }
 
 function readToolResultEvent(toolCallId: string, filePath: string): ToolResultEvent {

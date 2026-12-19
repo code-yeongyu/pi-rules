@@ -1,21 +1,26 @@
+import type * as FsModule from "node:fs";
 import { tmpdir } from "node:os";
-import { parse } from "node:path";
+import type * as OsModule from "node:os";
+import { dirname, join, parse } from "node:path";
 
 import { describe, expect, it, vi } from "vitest";
 
 const fsMock = vi.hoisted(() => ({
 	forceExists: false,
+	absentMarkers: new Set<string>(),
 	statError: null as NodeJS.ErrnoException | null,
 }));
 
 const homeMock = vi.hoisted(() => ({ path: "" }));
 
 vi.mock("node:fs", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("node:fs")>();
+	const actual = await importOriginal<typeof FsModule>();
 	return {
 		...actual,
-		existsSync: (path: Parameters<typeof actual.existsSync>[0]) =>
-			fsMock.forceExists ? true : actual.existsSync(path),
+		existsSync: (path: Parameters<typeof actual.existsSync>[0]) => {
+			if (typeof path === "string" && fsMock.absentMarkers.has(path)) return false;
+			return fsMock.forceExists || actual.existsSync(path);
+		},
 		statSync: (...args: Parameters<typeof actual.statSync>) => {
 			if (fsMock.statError !== null) {
 				throw fsMock.statError;
@@ -26,7 +31,7 @@ vi.mock("node:fs", async (importOriginal) => {
 });
 
 vi.mock("node:os", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("node:os")>();
+	const actual = await importOriginal<typeof OsModule>();
 	return {
 		...actual,
 		homedir: () => (homeMock.path === "" ? actual.homedir() : homeMock.path),
@@ -35,11 +40,23 @@ vi.mock("node:os", async (importOriginal) => {
 
 import { realpathSync } from "node:fs";
 
+import { PROJECT_MARKERS } from "../src/rules/constants.js";
 import { findProjectRoot, widenToRepositoryRoot } from "../src/rules/project-root.js";
 import { createTempFs } from "./helpers/temp-fs.js";
 
 function canonicalPath(path: string): string {
 	return realpathSync.native(path);
+}
+
+// TMPDIR may itself be inside a checkout. Keep the real walk and all checks inside the fixture.
+function hideAncestorMarkers(root: string, markers: readonly string[]): void {
+	let ancestor = dirname(canonicalPath(root));
+	while (true) {
+		for (const marker of markers) fsMock.absentMarkers.add(join(ancestor, marker));
+		const parent = dirname(ancestor);
+		if (parent === ancestor) return;
+		ancestor = parent;
+	}
 }
 
 describe("findProjectRoot", () => {
@@ -156,12 +173,14 @@ describe("findProjectRoot", () => {
 		const startPath = tempFs.mkdir("plain/nested");
 
 		try {
+			hideAncestorMarkers(tempFs.root, PROJECT_MARKERS);
 			// when
 			const result = findProjectRoot(startPath);
 
 			// then
 			expect(result).toBeNull();
 		} finally {
+			fsMock.absentMarkers.clear();
 			tempFs.cleanup();
 		}
 	});
@@ -309,12 +328,14 @@ describe("widenToRepositoryRoot", () => {
 		const projectRoot = tempFs.mkdir("project");
 
 		try {
+			hideAncestorMarkers(tempFs.root, [".git"]);
 			// when
 			const result = widenToRepositoryRoot(projectRoot);
 
 			// then
 			expect(result).toBe(projectRoot);
 		} finally {
+			fsMock.absentMarkers.clear();
 			tempFs.cleanup();
 		}
 	});

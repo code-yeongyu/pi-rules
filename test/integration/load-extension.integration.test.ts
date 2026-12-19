@@ -28,7 +28,7 @@ function registerExtensionWithObservedSurface(): RegistrationSurface {
 		messageRendererRegistrations += 1;
 		return harness.pi.registerMessageRenderer(...parameters);
 	};
-	const registerProvider = new Proxy(harness.pi.registerProvider, {
+	const registerProvider = new Proxy(harness.pi.registerProvider.bind(harness.pi), {
 		apply(target, thisArg, argumentsList) {
 			providerRegistrations += 1;
 			return Reflect.apply(target, thisArg, argumentsList);

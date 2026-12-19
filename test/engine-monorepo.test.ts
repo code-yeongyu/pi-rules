@@ -1,4 +1,5 @@
 import { readFileSync, realpathSync } from "node:fs";
+
 import { describe, expect, it } from "vitest";
 
 import type { EngineDeps } from "../src/rules/engine.js";

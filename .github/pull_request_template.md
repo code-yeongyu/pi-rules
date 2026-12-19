@@ -6,7 +6,7 @@
 
 ## Verification
 
-- [ ] `npm run check` (typecheck + biome)
+- [ ] `npm run check` (typecheck + Bun lint/fmt)
 - [ ] `npm test` (unit tests)
 - [ ] `npm run test:integration` (integration tests)
 - [ ] `npm pack --dry-run` (release sanity)
