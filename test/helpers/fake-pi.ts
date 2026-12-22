@@ -17,6 +17,7 @@ export function systemPromptOptions(
 	return {
 		cwd,
 		selectedTools: [],
+		hiddenTools: [],
 		toolSnippets: {},
 		toolGuidelines: {},
 		promptGuidelines: [],

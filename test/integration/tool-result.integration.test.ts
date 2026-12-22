@@ -297,6 +297,7 @@ describe("tool_result integration", () => {
 			"before_agent_start",
 			{
 				type: "before_agent_start",
+				messageType: "user",
 				prompt: "Implement the task.",
 				systemPrompt: "Base prompt.",
 				systemPromptOptions: systemPromptOptions(SAMPLE_PROJECT),

@@ -56,6 +56,7 @@ function beforeAgentStartEvent(
 ): BeforeAgentStartEvent {
 	return {
 		type: "before_agent_start",
+		messageType: "user",
 		prompt: "Implement the task.",
 		systemPrompt: "Base prompt.",
 		systemPromptOptions: systemPromptOptions(cwd, contextFiles),
