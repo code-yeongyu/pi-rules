@@ -28,6 +28,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Check release and CI runner policy
+        if: runner.os == 'Linux'
+        run: |
+          ruby .github/check-runners.rb
+          echo "Runner policy passed" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Setup Node ${{ matrix.node }}
         uses: actions/setup-node@v7
         with:

@@ -54,3 +54,7 @@ Per-rule body cap: 12,000 chars. Total injected per tool result: 40,000 chars. C
 5. CI auto-publishes to npm via OIDC trusted publishing.
 
 Dev toolchain is Bun 1.4.4 (`bun install`, `bun run check`, `bun run test`). `package-lock.json` is the only lockfile: npm consumers `npm ci` from it, and Bun installs from it too (`bun install --frozen-lockfile` fails when it is out of date). `bun.lock` is gitignored; never commit one. Change dependencies with `npm install <pkg>@<version>` so `package-lock.json` is regenerated.
+
+## Release runners
+
+Keep ordinary CI, pull requests, forks and issue events on free GitHub-hosted runners. Release preparation also runs on GitHub until an InstaBox probe succeeds. Keep credentials and signing on GitHub. Upload only verified tarballs without checking out or building source. Use manual dispatch with dry run enabled to rehearse offline.
